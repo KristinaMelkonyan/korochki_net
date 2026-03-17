@@ -1,0 +1,34 @@
+/* Подключение шрифта Narezka */
+@font-face {
+    font-family: 'Narezka';
+    src: url('../fonts/ofont.ru_Narezka.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Подключение шрифта Strogo */
+@font-face {
+    font-family: 'Strogo';
+    src: url('../fonts/ofont.ru_Strogo.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Если нужны жирные версии, можно добавить */
+@font-face {
+    font-family: 'Narezka';
+    src: url('../fonts/afont.ru_Narezka.ttf') format('truetype');
+    font-weight: bold;  /* Используем тот же файл для жирного */
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Strogo';
+    src: url('../fonts/afont.ru_Strogo.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}

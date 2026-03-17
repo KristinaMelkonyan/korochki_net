@@ -1,0 +1,352 @@
+/* static/css/admin_force.css */
+/* Этот файл будет ПРИНУДИТЕЛЬНО переопределять стили Django */
+
+:root {
+    --primary: #4158D0 !important;
+    --secondary: #C850C0 !important;
+    --accent: #FFCC70 !important;
+    --gradient: linear-gradient(43deg, #4158D0 0%, #C850C0 46%, #FFCC70 100%) !important;
+}
+
+/* Полностью переопределяем фон */
+body {
+    background: linear-gradient(135deg, #f5f5fa 0%, #ffffff 100%) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+/* Декоративные элементы */
+.bg-decoration {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: -1 !important;
+    opacity: 0.4 !important;
+    pointer-events: none !important;
+}
+
+.bg-decoration span {
+    position: absolute !important;
+    background: var(--gradient) !important;
+    border-radius: 50% !important;
+    filter: blur(80px) !important;
+}
+
+.bg-decoration span:nth-child(1) {
+    width: 400px !important;
+    height: 400px !important;
+    top: -100px !important;
+    left: -100px !important;
+}
+
+.bg-decoration span:nth-child(2) {
+    width: 300px !important;
+    height: 300px !important;
+    bottom: -50px !important;
+    right: -50px !important;
+    background: linear-gradient(43deg, #FFCC70, #C850C0) !important;
+}
+
+/* Шапка админки */
+#header {
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(10px) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.3) !important;
+    padding: 1rem 2rem !important;
+    color: #2d2d44 !important;
+    height: auto !important;
+}
+
+#branding h1 {
+    font-weight: 800 !important;
+    font-size: 1.8rem !important;
+    background: var(--gradient) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    letter-spacing: -1px !important;
+}
+
+#branding h1 a {
+    color: transparent !important;
+}
+
+#user-tools {
+    font-size: 0.95rem !important;
+    padding: 0.5rem 1rem !important;
+    background: white !important;
+    border-radius: 50px !important;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1) !important;
+}
+
+#user-tools a {
+    color: #4158D0 !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    padding: 0.3rem 0.8rem !important;
+    border-radius: 30px !important;
+    transition: all 0.3s !important;
+}
+
+#user-tools a:hover {
+    background: var(--gradient) !important;
+    color: white !important;
+}
+
+/* Боковое меню */
+#nav-sidebar {
+    background: white !important;
+    border-right: 2px solid #f0f0f5 !important;
+    padding: 1.5rem !important;
+}
+
+.module caption {
+    background: var(--gradient) !important;
+    color: white !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    padding: 0.8rem 1rem !important;
+    border-radius: 15px !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.module a {
+    color: #2d2d44 !important;
+    font-weight: 500 !important;
+    padding: 0.6rem 1rem !important;
+    border-radius: 12px !important;
+    transition: all 0.3s !important;
+}
+
+.module a:hover {
+    background: var(--gradient) !important;
+    color: white !important;
+    transform: translateX(5px) !important;
+}
+
+/* Основной контент */
+#content {
+    padding: 2rem !important;
+    background: transparent !important;
+}
+
+#content h1 {
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    background: var(--gradient) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    margin-bottom: 1.5rem !important;
+}
+
+/* Карточки */
+.dashboard .module {
+    background: white !important;
+    border: none !important;
+    border-radius: 30px !important;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1) !important;
+    transition: all 0.4s !important;
+    overflow: hidden !important;
+    position: relative !important;
+    margin-bottom: 2rem !important;
+    padding: 1rem !important;
+}
+
+.dashboard .module::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 5px !important;
+    background: var(--gradient) !important;
+}
+
+.dashboard .module:hover {
+    transform: translateY(-8px) !important;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.15) !important;
+}
+
+/* Таблицы */
+#changelist {
+    background: white !important;
+    border-radius: 30px !important;
+    padding: 1.5rem !important;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1) !important;
+}
+
+#result_list {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 10px !important;
+}
+
+#result_list thead th {
+    background: var(--gradient) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    padding: 1rem !important;
+    border: none !important;
+}
+
+#result_list thead th:first-child {
+    border-radius: 15px 0 0 15px !important;
+}
+
+#result_list thead th:last-child {
+    border-radius: 0 15px 15px 0 !important;
+}
+
+#result_list tbody tr {
+    background: white !important;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1) !important;
+    border-radius: 15px !important;
+    transition: all 0.3s !important;
+}
+
+#result_list tbody tr:hover {
+    transform: scale(1.02) !important;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.15) !important;
+}
+
+#result_list tbody td {
+    padding: 1rem !important;
+    border: none !important;
+}
+
+/* Кнопки */
+.button, input[type=submit], input[type=button] {
+    background: var(--gradient) !important;
+    background-size: 200% 200% !important;
+    border: none !important;
+    border-radius: 50px !important;
+    padding: 12px 30px !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    transition: all 0.3s !important;
+    color: white !important;
+    cursor: pointer !important;
+}
+
+.button:hover, input[type=submit]:hover, input[type=button]:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 15px 30px rgba(65, 88, 208, 0.3) !important;
+}
+
+/* Формы */
+.form-row label {
+    font-weight: 600 !important;
+    margin-bottom: 8px !important;
+    color: #4158D0 !important;
+    font-size: 0.9rem !important;
+}
+
+input, textarea, select {
+    border: 2px solid #e0e0ec !important;
+    border-radius: 20px !important;
+    padding: 12px 20px !important;
+    font-size: 0.95rem !important;
+    background: #f8f8ff !important;
+    width: 100% !important;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #C850C0 !important;
+    box-shadow: 0 0 0 4px rgba(200, 80, 192, 0.1) !important;
+    background: white !important;
+    outline: none !important;
+}
+
+/* Статистика на главной */
+.stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+    gap: 20px !important;
+    margin-bottom: 30px !important;
+}
+
+.stat-card {
+    background: white !important;
+    border-radius: 30px !important;
+    padding: 20px !important;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1) !important;
+    border-left: 5px solid #4158D0 !important;
+    transition: all 0.4s !important;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.15) !important;
+}
+
+.stat-number {
+    font-size: 32px !important;
+    font-weight: bold !important;
+    color: #4158D0 !important;
+}
+
+.recent-section {
+    background: white !important;
+    border-radius: 30px !important;
+    padding: 20px !important;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1) !important;
+    margin-bottom: 30px !important;
+}
+
+.recent-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 20px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 2px solid #f0f0f5 !important;
+}
+
+.recent-item {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 10px 0 !important;
+    border-bottom: 1px solid #f0f0f5 !important;
+}
+
+/* Бейджи статусов */
+.status-new {
+    background: #FFCC70 !important;
+    color: #1e1e2f !important;
+    padding: 4px 12px !important;
+    border-radius: 50px !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+}
+
+.status-progress {
+    background: linear-gradient(135deg, #4158D0, #C850C0) !important;
+    color: white !important;
+    padding: 4px 12px !important;
+    border-radius: 50px !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+}
+
+.status-completed {
+    background: linear-gradient(135deg, #00b09b, #96c93d) !important;
+    color: white !important;
+    padding: 4px 12px !important;
+    border-radius: 50px !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+}
+
+/* Анимация */
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.gradient-animate {
+    background-size: 200% 200% !important;
+    animation: gradient 5s ease infinite !important;
+}

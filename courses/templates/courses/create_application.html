@@ -1,0 +1,191 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Новая заявка | Корочки.есть{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Простые хлебные крошки -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'applications' %}">Мои заявки</a></li>
+            <li class="breadcrumb-item active">Новая заявка</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Простая карточка -->
+            <div class="card">
+                <!-- Простая шапка -->
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fas fa-paper-plane me-2"></i>Новая заявка на курс
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    {% if available_courses.count == 0 %}
+                        <!-- Блок, если нет доступных курсов -->
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                            <h5>Вы уже записаны на все курсы!</h5>
+                            <p class="text-muted mb-4">Следите за статусом заявок в личном кабинете.</p>
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="{% url 'applications' %}" class="btn btn-primary">Мои заявки</a>
+                                <a href="{% url 'home' %}" class="btn btn-outline-secondary">На главную</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Форма -->
+                        <form method="post" id="applicationForm">
+                            {% csrf_token %}
+                            
+                            <!-- Прогресс (простой) -->
+                            <div class="progress mb-4" style="height: 5px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 0%;" id="formProgress"></div>
+                            </div>
+
+                            <!-- Выбор курса -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Выберите курс</label>
+                                <select name="course" id="courseSelect" class="form-select" required>
+                                    <option value="" selected disabled>--- Выберите курс ---</option>
+                                    {% for course in available_courses %}
+                                        <option value="{{ course.id }}">{{ course.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback" id="courseError">Выберите курс</div>
+                            </div>
+
+                            <!-- Дата начала -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Дата начала</label>
+                                <input type="date" name="start_date" class="form-control" id="startDate" min="{{ now|date:'Y-m-d' }}" required>
+                                <div class="invalid-feedback" id="dateError">Выберите дату</div>
+                            </div>
+
+                            <!-- Способ оплаты -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Способ оплаты</label>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div class="border rounded p-3 text-center" style="cursor: pointer;" onclick="selectPayment('cash')">
+                                            <i class="fas fa-money-bill-wave text-success fa-2x mb-2"></i>
+                                            <h6>Наличными</h6>
+                                            <small class="text-muted">Оплата при встрече</small>
+                                            <i class="fas fa-check-circle text-success d-block mt-2" style="display: none !important;" id="paymentCheck-cash"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="border rounded p-3 text-center" style="cursor: pointer;" onclick="selectPayment('transfer')">
+                                            <i class="fas fa-mobile-alt text-primary fa-2x mb-2"></i>
+                                            <h6>Перевод</h6>
+                                            <small class="text-muted">На карту Сбербанка</small>
+                                            <i class="fas fa-check-circle text-success d-block mt-2" style="display: none !important;" id="paymentCheck-transfer"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="payment_method" id="selectedPayment" required>
+                                <div class="invalid-feedback" id="paymentError">Выберите способ оплаты</div>
+                            </div>
+
+                            <!-- Информация -->
+                            <div class="alert alert-light border p-3 mb-4">
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-info-circle me-1 text-info"></i>
+                                    После отправки заявки мы свяжемся с вами в течение 24 часов.
+                                </small>
+                            </div>
+
+                            <!-- Кнопки -->
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a href="{% url 'applications' %}" class="btn btn-outline-secondary">Отмена</a>
+                                <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                                    Отправить заявку
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно успеха -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                <h5>Заявка отправлена!</h5>
+                <p class="text-muted mb-3">Мы свяжемся с вами</p>
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedPayment = null;
+
+function selectPayment(paymentMethod) {
+    // Снимаем выделение
+    document.querySelectorAll('[data-payment]').forEach(card => {
+        card.classList.remove('selected', 'border-success');
+        card.querySelector('i.fa-check-circle').style.display = 'none';
+    });
+    
+    // Выделяем выбранное
+    const selectedCard = document.querySelector(`[onclick*="${paymentMethod}"]`);
+    if (selectedCard) {
+        selectedCard.classList.add('selected', 'border-success');
+        selectedCard.querySelector('i.fa-check-circle').style.display = 'block';
+    }
+    
+    selectedPayment = paymentMethod;
+    document.getElementById('selectedPayment').value = paymentMethod;
+    updateFormProgress();
+}
+
+function updateFormProgress() {
+    let completed = 0;
+    const total = 3;
+    
+    if (document.getElementById('courseSelect').value) completed++;
+    if (document.getElementById('startDate').value) completed++;
+    if (selectedPayment) completed++;
+    
+    document.getElementById('formProgress').style.width = (completed / total * 100) + '%';
+    document.getElementById('submitBtn').disabled = completed !== total;
+}
+
+document.getElementById('courseSelect').addEventListener('change', updateFormProgress);
+document.getElementById('startDate').addEventListener('change', updateFormProgress);
+
+document.getElementById('applicationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!selectedPayment || !document.getElementById('courseSelect').value || !document.getElementById('startDate').value) {
+        alert('Заполните все поля');
+        return;
+    }
+    
+    new bootstrap.Modal(document.getElementById('successModal')).show();
+    setTimeout(() => this.submit(), 1500);
+});
+</script>
+
+<style>
+/* Минимальные стили */
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.payment-card.selected {
+    border-color: #198754 !important;
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,281 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Отзывы | Корочки.есть{% endblock %}
+
+{% block description %}Реальные отзывы студентов образовательной платформы Корочки.есть. Узнайте мнение выпускников о курсах по IT, веб-дизайну и базам данных. 98% студентов рекомендуют наше обучение.{% endblock %}
+
+{% block keywords %}отзывы о курсах, реальные отзывы студентов, мнение выпускников, образовательная платформа отзывы, курсы IT отзывы, веб-дизайн отзывы, базы данных обучение отзывы, Корочки.есть отзывы{% endblock %}
+
+{% block content %}
+<!-- Заголовок страницы -->
+<div class="text-center my-5">
+    <h1 class="display-3 fw-bold mb-4 text-primary">
+        <i class="fas fa-star me-3 text-warning"></i>
+        Отзывы наших студентов
+    </h1>
+</div> <!-- Закрывающий тег для заголовка -->
+
+<!-- Фильтры по курсам (если нужно) -->
+{% if reviews %}
+<div class="mb-4 text-center">
+    <button class="btn btn-outline-primary active" data-filter="all">Все отзывы</button>
+    {% for course in courses %}
+    <button class="btn btn-outline-primary" data-filter="{{ course.name|slugify }}">{{ course.name }}</button>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Сетка отзывов -->
+<div class="row g-4" id="reviewsGrid">
+    {% for review in reviews %}
+        <div class="col-md-6 col-lg-4 review-item" 
+             data-course="{{ review.course.name|slugify }}">
+            <div class="card h-100 border">
+                <div class="card-body p-4">
+                    <!-- Шапка отзыва -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="review-avatar bg-light rounded-3 p-3">
+                                <i class="fas fa-user-graduate fa-2x text-primary"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1 text-primary">
+                                    {{ review.user.profile.full_name|default:review.user.username }}
+                                </h5>
+                                <small class="text-secondary">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ review.review_created_at|date:"d.m.Y" }}
+                                </small>
+                            </div>
+                        </div>
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-star me-1"></i>{{ review.rating|default:"5.0" }}
+                        </span>
+                    </div>
+                    
+                    <!-- Курс -->
+                    <div class="mb-3">
+                        <span class="badge bg-info text-white py-2 px-3">
+                            <i class="fas fa-book me-2"></i>{{ review.course.name }}
+                        </span>
+                    </div>
+                    
+                    <!-- Текст отзыва -->
+                    <div class="review-text mb-3 border-start border-warning ps-3">
+                        <p class="mb-0 text-dark fst-italic">
+                            "{{ review.review }}"
+                        </p>
+                    </div>
+                    
+                    <!-- Дата обучения -->
+                    <div class="mt-3 pt-3 border-top">
+                        <small class="text-secondary">
+                            <i class="fas fa-clock me-1"></i>
+                            Прошел(а) обучение: {{ review.start_date|date:"d.m.Y" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <!-- Нет отзывов -->
+        <div class="col-12">
+            <div class="text-center py-5">
+                <div class="display-1 mb-4">
+                    <i class="fas fa-star text-secondary"></i>
+                </div>
+                <h3 class="fw-bold mb-3 text-primary">Пока нет отзывов</h3>
+                <p class="text-secondary fs-5 mb-4">Будьте первым, кто оставит отзыв!</p>
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5 py-3">
+                    <i class="fas fa-rocket me-2"></i>
+                    Начать обучение
+                </a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Кнопка "Показать еще" -->
+{% if reviews|length > 6 %}
+<div class="text-center mt-5">
+    <button class="btn btn-outline-primary btn-lg px-5 py-3" id="loadMore">
+        <i class="fas fa-sync-alt me-2"></i>
+        Показать еще отзывы
+    </button>
+</div>
+{% endif %}
+
+<!-- Форма для своего отзыва (для авторизованных) -->
+{% if user.is_authenticated %}
+<div class="mt-5">
+    <div class="card bg-light border-0 rounded-3">
+        <div class="card-body p-5 text-center">
+            <i class="fas fa-pen fa-3x mb-3 text-secondary"></i>
+            <h3 class="fw-bold mb-3 text-primary">Поделитесь своим опытом</h3>
+            <p class="text-secondary mb-4">
+                Расскажите о прошедших курсах и помогите другим сделать выбор
+            </p>
+            <a href="{% url 'applications' %}" class="btn btn-primary px-5 py-3">
+                <i class="fas fa-star me-2"></i>
+                Оставить отзыв
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* Подключение шрифтов */
+@font-face {
+    font-family: 'Narezka';
+    src: url('{% static "fonts/afont.ru_Narezka.ttf" %}') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Strogo';
+    src: url('{% static "fonts/afont.ru_Strogo.ttf" %}') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Применение шрифтов */
+body {
+    font-family: 'Strogo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: 'Narezka', 'Strogo', sans-serif;
+    font-weight: bold;
+}
+
+/* Минимальные стили для аватара */
+.review-avatar {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Стили для карточек */
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    border-color: #0d6efd !important;
+}
+
+/* Кнопки фильтрации */
+.btn-outline-primary {
+    border-radius: 6px;
+    padding: 10px 20px;
+    margin: 3px;
+    border: 2px solid #0d6efd;
+}
+
+.btn-outline-primary.active {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.btn-outline-primary:hover {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .display-3 {
+        font-size: 2.2rem;
+    }
+    
+    .lead {
+        font-size: 1.2rem !important;
+    }
+    
+    .card-body {
+        padding: 1.2rem !important;
+    }
+    
+    .review-avatar {
+        width: 50px;
+        height: 50px;
+        padding: 0.8rem !important;
+    }
+    
+    .review-avatar i {
+        font-size: 1.5rem !important;
+    }
+    
+    .btn-outline-primary {
+        padding: 8px 15px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Фильтрация отзывов
+    const filterButtons = document.querySelectorAll('[data-filter]');
+    const reviewItems = document.querySelectorAll('.review-item');
+    
+    if (filterButtons.length > 0) {
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Убираем active у всех кнопок
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                
+                reviewItems.forEach(item => {
+                    if (filter === 'all' || item.dataset.course === filter) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+    }
+    
+    // Кнопка "Показать еще"
+    const loadMoreBtn = document.getElementById('loadMore');
+    if (loadMoreBtn) {
+        let visibleItems = 6;
+        const items = document.querySelectorAll('.review-item');
+        
+        // Скрываем элементы после 6
+        items.forEach((item, index) => {
+            if (index >= visibleItems) {
+                item.style.display = 'none';
+            }
+        });
+        
+        loadMoreBtn.addEventListener('click', function() {
+            visibleItems += 3;
+            
+            items.forEach((item, index) => {
+                if (index < visibleItems) {
+                    item.style.display = 'block';
+                }
+            });
+            
+            if (visibleItems >= items.length) {
+                loadMoreBtn.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

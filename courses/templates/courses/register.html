@@ -1,0 +1,233 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Регистрация | Корочки.есть{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white text-center py-4">
+                <h2 class="text-primary">Регистрация</h2>
+                <p class="text-secondary mb-0">Создайте аккаунт</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="post" id="registerForm">
+                    {% csrf_token %}
+                    
+                    <!-- Логин -->
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <input type="text" name="username" class="form-control" id="usernameInput" required>
+                        <div class="form-text" id="usernameValidation">Латиница и цифры, мин. 6 символов</div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" id="emailInput" required>
+                        <div class="form-text" id="emailValidation">Введите корректный email</div>
+                    </div>
+
+                    <!-- ФИО -->
+                    <div class="mb-3">
+                        <label class="form-label">ФИО</label>
+                        <input type="text" name="full_name" class="form-control" id="fullNameInput" required>
+                        <div class="form-text" id="fullNameValidation">Только кириллица и пробелы</div>
+                    </div>
+
+                    <!-- Телефон -->
+                    <div class="mb-3">
+                        <label class="form-label">Телефон</label>
+                        <input type="text" name="phone" class="form-control" id="phoneInput" placeholder="8(XXX)XXX-XX-XX" required>
+                        <div class="form-text" id="phoneValidation">Формат: 8(XXX)XXX-XX-XX</div>
+                    </div>
+
+                    <!-- Пароль -->
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" name="password1" class="form-control" id="password1Input" required>
+                        <div class="form-text" id="password1Validation">Минимум 8 символов</div>
+                    </div>
+
+                    <!-- Подтверждение пароля -->
+                    <div class="mb-3">
+                        <label class="form-label">Подтверждение пароля</label>
+                        <input type="password" name="password2" class="form-control" id="password2Input" required>
+                        <div class="form-text" id="password2Validation">Подтвердите пароль</div>
+                    </div>
+
+                    <!-- Индикатор сложности пароля -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Сложность пароля</small>
+                            <small id="strengthText">Введите пароль</small>
+                        </div>
+                        <div class="progress" style="height: 5px;">
+                            <div class="progress-bar" role="progressbar" style="width: 0%;" id="strengthBar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Согласие -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                        <label class="form-check-label" for="agreeTerms">
+                            Согласен с <a href="#">условиями</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100" id="submitBtn" disabled>
+                        Зарегистрироваться
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-2">Уже есть аккаунт?</p>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">Войти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно успеха -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                <h4>Успешно!</h4>
+                <p>Аккаунт создан</p>
+                <div class="spinner-border text-primary spinner-border-sm"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Маска для телефона
+    const phoneInput = document.getElementById('phoneInput');
+    phoneInput.addEventListener('input', function(e) {
+        let x = e.target.value.replace(/\D/g, '').match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
+        e.target.value = !x[2] ? x[1] : '8(' + x[2] + ')' + (x[3] || '') + (x[4] ? '-' + x[4] : '') + (x[5] ? '-' + x[5] : '');
+    });
+
+    // Валидация
+    function validateUsername() {
+        const val = document.getElementById('usernameInput').value;
+        const div = document.getElementById('usernameValidation');
+        const isValid = /^[a-zA-Z0-9]{6,}$/.test(val);
+        div.innerHTML = isValid ? '<span class="text-success">✓ Корректно</span>' : '<span class="text-danger">✗ Латиница и цифры, мин. 6 символов</span>';
+        return isValid;
+    }
+
+    function validateEmail() {
+        const val = document.getElementById('emailInput').value;
+        const div = document.getElementById('emailValidation');
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        div.innerHTML = isValid ? '<span class="text-success">✓ Корректно</span>' : '<span class="text-danger">✗ Введите корректный email</span>';
+        return isValid;
+    }
+
+    function validateFullName() {
+        const val = document.getElementById('fullNameInput').value;
+        const div = document.getElementById('fullNameValidation');
+        const isValid = /^[а-яА-ЯёЁ\s]+$/.test(val) && val.trim().split(' ').length >= 2;
+        div.innerHTML = isValid ? '<span class="text-success">✓ Корректно</span>' : '<span class="text-danger">✗ Только кириллица и пробелы</span>';
+        return isValid;
+    }
+
+    function validatePhone() {
+        const val = document.getElementById('phoneInput').value;
+        const div = document.getElementById('phoneValidation');
+        const isValid = val.replace(/\D/g, '').length === 11;
+        div.innerHTML = isValid ? '<span class="text-success">✓ Корректно</span>' : '<span class="text-danger">✗ Введите полный номер</span>';
+        return isValid;
+    }
+
+    function validatePassword1() {
+        const val = document.getElementById('password1Input').value;
+        const div = document.getElementById('password1Validation');
+        const isValid = val.length >= 8;
+        div.innerHTML = isValid ? '<span class="text-success">✓ Корректно</span>' : '<span class="text-danger">✗ Минимум 8 символов</span>';
+        return isValid;
+    }
+
+    function validatePassword2() {
+        const p1 = document.getElementById('password1Input').value;
+        const p2 = document.getElementById('password2Input').value;
+        const div = document.getElementById('password2Validation');
+        const isValid = p2.length > 0 && p1 === p2;
+        div.innerHTML = isValid ? '<span class="text-success">✓ Совпадают</span>' : '<span class="text-danger">✗ Пароли не совпадают</span>';
+        return isValid;
+    }
+
+    // Сложность пароля
+    function updatePasswordStrength() {
+        const pwd = document.getElementById('password1Input').value;
+        const bar = document.getElementById('strengthBar');
+        const text = document.getElementById('strengthText');
+        
+        let strength = 0;
+        if (pwd.length >= 8) strength += 25;
+        if (/[a-z]/.test(pwd)) strength += 12.5;
+        if (/[A-Z]/.test(pwd)) strength += 12.5;
+        if (/\d/.test(pwd)) strength += 25;
+        if (/[^a-zA-Z0-9]/.test(pwd)) strength += 25;
+        
+        bar.style.width = strength + '%';
+        
+        if (strength < 25) {
+            bar.className = 'progress-bar bg-danger';
+            text.innerHTML = 'Очень слабый';
+        } else if (strength < 50) {
+            bar.className = 'progress-bar bg-warning';
+            text.innerHTML = 'Слабый';
+        } else if (strength < 75) {
+            bar.className = 'progress-bar bg-info';
+            text.innerHTML = 'Средний';
+        } else {
+            bar.className = 'progress-bar bg-success';
+            text.innerHTML = 'Надежный';
+        }
+    }
+
+    // Проверка всех полей
+    function checkAll() {
+        const valid = validateUsername() && validateEmail() && validateFullName() && 
+                     validatePhone() && validatePassword1() && validatePassword2();
+        document.getElementById('submitBtn').disabled = !(valid && document.getElementById('agreeTerms').checked);
+    }
+
+    // Обработчики
+    document.getElementById('usernameInput').addEventListener('input', checkAll);
+    document.getElementById('emailInput').addEventListener('input', checkAll);
+    document.getElementById('fullNameInput').addEventListener('input', checkAll);
+    document.getElementById('phoneInput').addEventListener('input', checkAll);
+    document.getElementById('password1Input').addEventListener('input', function() {
+        validatePassword1();
+        validatePassword2();
+        updatePasswordStrength();
+        checkAll();
+    });
+    document.getElementById('password2Input').addEventListener('input', function() {
+        validatePassword2();
+        checkAll();
+    });
+    document.getElementById('agreeTerms').addEventListener('change', checkAll);
+
+    // Отправка
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (checkAll()) {
+            new bootstrap.Modal(document.getElementById('successModal')).show();
+            setTimeout(() => this.submit(), 1500);
+        }
+    });
+});
+</script>
+{% endblock %}

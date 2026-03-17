@@ -1,0 +1,275 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{% block description %}Корочки.есть - образовательная платформа для современных студентов.{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}образование, онлайн обучение, курсы{% endblock %}">
+    
+    <title>{% block title %}Корочки.есть{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Подключение локальных шрифтов -->
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    
+    <!-- Основные стили -->
+    <style>
+        /* Использование локальных шрифтов */
+        body {
+            font-family: 'Strogo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Narezka', 'Strogo', sans-serif;
+            font-weight: 700;
+            color: #212529;
+        }
+        
+        .navbar-brand {
+            font-family: 'Narezka', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        .lead {
+            font-family: 'Strogo', sans-serif;
+            font-weight: 400;
+        }
+        
+        .navbar {
+            background-color: #ffffff;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: #0d6efd !important;
+        }
+        
+        .navbar-brand i {
+            color: #0d6efd;
+        }
+        
+        .nav-link {
+            color: #495057 !important;
+            font-weight: 500;
+            font-family: 'Strogo', sans-serif;
+        }
+        
+        .nav-link:hover {
+            color: #0d6efd !important;
+            background-color: #e7f1ff;
+        }
+        
+        .nav-link.active {
+            color: #0d6efd !important;
+            background-color: #e7f1ff;
+        }
+        
+        .nav-link i {
+            margin-right: 6px;
+        }
+        
+        .card {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 4px rgba(0,0,0,.05);
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            font-family: 'Narezka', sans-serif;
+        }
+        
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            font-family: 'Strogo', sans-serif;
+        }
+        
+        .btn-primary {
+            background-color: #0d6efd;
+            border: 1px solid #0a58ca;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+        
+        .btn-outline-primary {
+            color: #0d6efd;
+            border: 2px solid #0d6efd;
+            background-color: transparent;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #0d6efd;
+            color: #ffffff;
+        }
+        
+        footer {
+            background-color: #ffffff;
+            border-top: 2px solid #dee2e6;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            font-family: 'Strogo', sans-serif;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+            
+            .nav-link {
+                text-align: center;
+                padding: 10px !important;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Навбар с логотипом -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <img src="{% static 'images/logo/logo.png' %}" alt="Корочки.есть" height="40" class="me-2">
+                <i class="fas fa-graduation-cap me-2"></i>Корочки.есть
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <!-- Главная -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Главная
+                        </a>
+                    </li>
+
+                    <!-- Отзывы -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/reviews/' in request.path %}active{% endif %}" href="{% url 'reviews' %}">
+                            <i class="fas fa-star"></i> Отзывы
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        <!-- Пользователь авторизован -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/applications/' in request.path %}active{% endif %}" href="{% url 'applications' %}">
+                                <i class="fas fa-list"></i> Мои заявки
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/create-application/' in request.path %}active{% endif %}" href="{% url 'create_application' %}">
+                                <i class="fas fa-plus-circle"></i> Новая заявка
+                            </a>
+                        </li>
+
+                        {% if user.is_staff or user.is_superuser %}
+                            <!-- Админка -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/" target="_blank">
+                                    <i class="fas fa-cog"></i> Админка
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        <li class="nav-item">
+                            <a class="nav-link text-danger" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt"></i> Выйти
+                            </a>
+                        </li>
+                    {% else %}
+                        <!-- Пользователь не авторизован -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/login/' in request.path %}active{% endif %}" href="{% url 'login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Вход
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/register/' in request.path %}active{% endif %}" href="{% url 'register' %}">
+                                <i class="fas fa-user-plus"></i> Регистрация
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Сообщения -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-info-circle me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Основной контент -->
+    <main class="container mt-4 mb-5">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0 text-secondary">
+                <i class="fas fa-graduation-cap me-2 text-primary"></i>
+                Корочки.есть &copy; 2026 | Учись с удовольствием
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    
+    <script>
+        // Подсветка активного пункта меню
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Авто-скрытие сообщений
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.transition = 'opacity 0.3s';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

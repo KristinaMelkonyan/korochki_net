@@ -1,0 +1,128 @@
+{% extends 'courses/base.html' %}
+{% load static %}
+
+{% block title %}Вход | Корочки.есть{% endblock %}
+
+{% block description %}Вход в личный кабинет образовательной платформы Корочки.есть. Авторизуйтесь для доступа к онлайн курсам по IT, веб-дизайну и базам данных. Безопасный вход в систему.{% endblock %}
+
+{% block keywords %}вход в личный кабинет, авторизация, войти на сайт, образовательная платформа вход, личный кабинет студента, вход в систему, Корочки.есть вход{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border">
+            <div class="card-header bg-white text-center pt-5 pb-4 border-0">
+                <div class="display-1 mb-3">
+                    <i class="fas fa-graduation-cap text-primary"></i>
+                </div>
+                <h2 class="display-5 fw-bold text-primary">С возвращением!</h2>
+                <p class="text-secondary fs-5">Войдите в свой аккаунт</p>
+            </div>
+            
+            <div class="card-body px-5 pb-5">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="usernameInput" class="form-label">
+                            <i class="fas fa-user me-2 text-primary"></i>Логин
+                        </label>
+                        <input type="text" 
+                               name="username" 
+                               class="form-control form-control-lg" 
+                               id="usernameInput"
+                               placeholder="Введите логин"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="passwordInput" class="form-label">
+                            <i class="fas fa-lock me-2 text-secondary"></i>Пароль
+                        </label>
+                        <input type="password" 
+                               name="password" 
+                               class="form-control form-control-lg" 
+                               id="passwordInput"
+                               placeholder="Введите пароль"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 mb-4">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Войти
+                    </button>
+                </form>
+
+                <!-- Разделитель -->
+                <div class="position-relative my-4">
+                    <hr class="text-secondary opacity-25">
+                    <span class="position-absolute top-50 start-50 translate-middle px-4 bg-white text-secondary">
+                        или
+                    </span>
+                </div>
+
+                <!-- Ссылка на регистрацию -->
+                <div class="text-center">
+                    <p class="mb-3 text-secondary">Нет аккаунта?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary w-100 py-3">
+                        <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+                    </a>
+                </div>
+                
+                <!-- Информация для админа -->
+                <div class="text-center mt-4">
+                    <small class="text-secondary">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Администратор: Admin / KorokNET
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Минимальные стили для формы */
+.form-control-lg {
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 1rem;
+}
+
+.form-control-lg:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25);
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: #ffffff;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .display-5 {
+        font-size: 2rem;
+    }
+    
+    .card-body {
+        padding: 2rem !important;
+    }
+    
+    .btn {
+        padding: 12px !important;
+    }
+}
+</style>
+{% endblock %}
